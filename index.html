@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artistic Apexx</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #f5f5f5;
+  }
+  h1 { margin: 10px; text-align: center; }
+  #controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 10px;
+  }
+  button, input {
+    margin: 5px;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+  }
+  #canvas-container {
+    border: 2px solid #333;
+    margin-bottom: 20px;
+    touch-action: none;
+  }
+  canvas { border: 1px solid #aaa; }
+</style>
+</head>
+<body>
+
+<h1>Artistic Apexx</h1>
+
+<div id="controls">
+  <button onclick="addText()">Add Text</button>
+  <input type="file" accept="image/*" onchange="addImage(event)">
+  <button onclick="exportCanvas()">Export PNG</button>
+  <button onclick="addTemplate('bg1')">Template 1</button>
+  <button onclick="addTemplate('bg2')">Template 2</button>
+</div>
+
+<div id="canvas-container">
+  <canvas id="canvas" width="400" height="600"></canvas>
+</div>
+
+<script>
+  const canvas = new fabric.Canvas('canvas', { preserveObjectStacking: true });
+  
+  // Mobile touch support
+  canvas.on('touch:gesture', () => canvas.renderAll());
+  canvas.on('touch:drag', () => canvas.renderAll());
+
+  // Add Text
+  function addText() {
+    const text = new fabric.IText('New Text', {
+      left: 50,
+      top: 50,
+      fill: '#000000',
+      fontSize: 24
+    });
+    canvas.add(text).setActiveObject(text);
+  }
+
+  // Add Image from device
+  function addImage(event) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      fabric.Image.fromURL(e.target.result, function(img) {
+        img.set({ left: 50, top: 50, scaleX: 0.5, scaleY: 0.5 });
+        canvas.add(img).setActiveObject(img);
+      });
+    };
+    reader.readAsDataURL(event.target.files[0]);
+  }
+
+  // Export canvas as PNG
+  function exportCanvas() {
+    const dataURL = canvas.toDataURL({ format: 'png', quality: 1 });
+    const link = document.createElement('a');
+    link.href = dataURL;
+    link.download = 'ArtisticApexx.png';
+    link.click();
+  }
+
+  // Add simple templates (background colors)
+  function addTemplate(template) {
+    if(template === 'bg1') {
+      canvas.setBackgroundColor('#FFD700', canvas.renderAll.bind(canvas)); // Gold
+    } else if(template === 'bg2') {
+      canvas.setBackgroundColor('#87CEEB', canvas.renderAll.bind(canvas)); // Sky Blue
+    }
+  }
+</script>
+
+</body>
+  </html>
